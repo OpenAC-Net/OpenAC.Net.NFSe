@@ -2,33 +2,11 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>net462;net470;net48;netstandard2.0;net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
-		<LangVersion>latest</LangVersion>
 		<AssemblyName>OpenAC.Net.NFSe</AssemblyName>
 		<RootNamespace>OpenAC.Net.NFSe</RootNamespace>
-		<SignAssembly>true</SignAssembly>
 		<AssemblyOriginatorKeyFile>OpenAC.snk</AssemblyOriginatorKeyFile>
-		<Copyright>Copyright © Projeto OpenAC .Net 2014 - 2025</Copyright>
-		<Company>OpenAC .Net - Automação Comercial em .Net</Company>
-		<Authors>Projeto OpenAC .Net</Authors>
-		<PackageProjectUrl>https://openac.net.br/</PackageProjectUrl>
-		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<PackageIcon>nuget.png</PackageIcon>
-		<RepositoryUrl>https://github.com/OpenAC-Net/OpenAC.Net.NFSe</RepositoryUrl>
-		<RepositoryType>git</RepositoryType>
 		<PackageTags>OpenAC.Net NFSe OpenNFSe</PackageTags>
-		<PackageLicenseFile>LICENSE</PackageLicenseFile>
-		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<NeutralLanguage>pt-BR</NeutralLanguage>
-		<AssemblyVersion>1.8.1</AssemblyVersion>
-		<FileVersion>1.8.1</FileVersion>
-		<Version>1.8.1</Version>
-		<PublishRepositoryUrl>true</PublishRepositoryUrl>
-		<EmbedUntrackedSources>true</EmbedUntrackedSources>
-		<DebugType>embedded</DebugType>
-		<IncludeSymbols>true</IncludeSymbols>
-		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
-		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<PackageId>OpenAC.Net.NFSe</PackageId>
 		<Nullable>annotations</Nullable>
 		<SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
@@ -71,7 +49,7 @@
 		  <PackagePath />
 		  <Link>nuget.png</Link>
 		</None>
-		<None Include="..\..\README.md">
+		<None Include="README.md">
 			<Pack>True</Pack>
 			<PackagePath>/</PackagePath>
 		</None>

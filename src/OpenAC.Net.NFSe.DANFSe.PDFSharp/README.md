@@ -29,35 +29,30 @@ dotnet add package OpenAC.Net.NFSe.DANFSe.PDFSharp
 Install-Package OpenAC.Net.NFSe.DANFSe.PDFSharp
 ```
 
-### PackageReference:
-```xml
-<PackageReference Include="OpenAC.Net.NFSe.DANFSe.PDFSharp" Version="1.0.0" />
-```
+## Gerar um PDF a partir do XML de uma NFS-e
 
----
-
-## 🚀 Como Usar
-
-### 1. Utilizando Métodos de Extensão no `OpenNFSe`
-
-A forma mais simples e direta de gerar o DANFSe é através dos métodos de extensão no próprio objeto `OpenNFSe`:
+Coloque o XML de uma nota autorizada em `nfse.xml`. Ajuste o código IBGE ao município emissor para que o componente use o leitor de XML correspondente. O exemplo grava `Danfse.pdf` no diretório atual.
 
 ```csharp
+using System.IO;
 using OpenAC.Net.NFSe;
 using OpenAC.Net.NFSe.DANFSe.PDFSharp.Extensions;
 
-var openNFSe = new OpenNFSe();
-// ... Carregar ou emitir notas ...
+using var openNFSe = new OpenNFSe();
+openNFSe.Configuracoes.WebServices.CodigoMunicipio = 3529005; // Marília (SP)
+using var xml = File.OpenRead("nfse.xml");
+openNFSe.NotasServico.Load(xml);
 
-// 1. Exportar diretamente para arquivo PDF
-openNFSe.ImprimirPDF(@"C:\NFSe\Danfse.pdf", opt =>
+openNFSe.ImprimirPDF("Danfse.pdf", opt =>
 {
-    opt.CabecalhoLinha1 = "PREFEITURA MUNICIPAL DE SÃO PAULO";
-    opt.CabecalhoLinha2 = "SECRETARIA MUNICIPAL DA FAZENDA";
+    opt.CabecalhoLinha1 = "PREFEITURA MUNICIPAL DE MARÍLIA";
     opt.ExibirQRCode = true;
-    opt.Homologacao = false;
 });
+```
 
+Com a mesma coleção de notas carregada, você também pode gerar o documento em memória ou abrir a visualização local.
+
+```csharp
 // 2. Exportar para uma Stream (ex: download em Controller / Minimal API ASP.NET Core)
 using var ms = new MemoryStream();
 openNFSe.ImprimirPDF(ms);
@@ -159,4 +154,4 @@ openNFSe.ImprimirPDF(@"C:\NFSe\Danfse_Protegido.pdf", opt => opt.Seguranca = opt
 
 ## 📄 Licença
 
-Este projeto é distribuído sob a licença **MIT**. Consulte o arquivo [LICENSE](../../LICENSE) para mais detalhes.
+Este projeto é distribuído sob a licença **MIT**. Consulte o arquivo [LICENSE](https://github.com/OpenAC-Net/OpenAC.Net.NFSe/blob/main/LICENSE) para mais detalhes.

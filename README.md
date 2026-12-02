@@ -13,6 +13,15 @@ Desenvolvida pelo time **OpenAC .Net**, a biblioteca abstrai as particularidades
 
 ---
 
+## Pacotes NuGet
+
+| Pacote | Finalidade | Documentação | NuGet |
+| --- | --- | --- | --- |
+| `OpenAC.Net.NFSe` | Emitir, consultar, substituir e cancelar NFS-e junto aos provedores municipais. | [README](src/OpenAC.Net.NFSe/README.md) | [Ver no NuGet](https://www.nuget.org/packages/OpenAC.Net.NFSe/) |
+| `OpenAC.Net.NFSe.DANFSe.PDFSharp` | Gerar o documento auxiliar da NFS-e (DANFSe) em PDF com PDFsharp. | [README](src/OpenAC.Net.NFSe.DANFSe.PDFSharp/README.md) | [Ver no NuGet](https://www.nuget.org/packages/OpenAC.Net.NFSe.DANFSe.PDFSharp/) |
+| `OpenAC.Net.NFSe.Web` | Integrar a emissão e a consulta de NFS-e ao ASP.NET Core, com injeção de dependências e configuração por empresa. | [README](src/OpenAC.Net.NFSe.Web/README.md) | [Ver no NuGet](https://www.nuget.org/packages/OpenAC.Net.NFSe.Web/) |
+| `OpenAC.Net.NFSe.DANFSe.PDFSharp.Web` | Gerar o DANFSe em memória e devolver o PDF como resposta HTTP em aplicações ASP.NET Core. | [README](src/OpenAC.Net.NFSe.DANFSe.PDFSharp.Web/README.md) | [Ver no NuGet](https://www.nuget.org/packages/OpenAC.Net.NFSe.DANFSe.PDFSharp.Web/) |
+
 ## 🚀 Funcionalidades
 
 - **Emissão e Transmissão de RPS / NFS-e**:

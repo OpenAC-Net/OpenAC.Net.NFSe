@@ -109,4 +109,4 @@ jobs:
       - name: Discord notification
         uses: Ilshidur/action-discord@0.4.0
         with:          
-          args: 'Uma nova versão do **OpenAC.Net.NFSe** foi publicada! Confira agora em [NuGet.org](https://www.nuget.org/packages/OpenAC.Net.NFSe).'
+          args: 'A versão **${{ github.event.release.tag_name }}** do **OpenAC.Net.NFSe** foi publicada! Confira agora em [NuGet.org](https://www.nuget.org/packages/OpenAC.Net.NFSe).'
