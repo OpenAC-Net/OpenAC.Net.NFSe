@@ -235,7 +235,11 @@ public class TestWebServices
     }
     private static async Task SendAsync(ConfigNFSe config, HttpMethod method, string address = "https://example.invalid/nfse")
     {
+#if NET9_0_OR_GREATER
+        using var certificate = X509CertificateLoader.LoadPkcs12(config.Certificados.CertificadoBytes, null, X509KeyStorageFlags.EphemeralKeySet);
+#else
         using var certificate = new X509Certificate2(config.Certificados.CertificadoBytes, (string?)null, X509KeyStorageFlags.EphemeralKeySet);
+#endif
         using var request = new HttpRequestMessage(method, address);
         if (method == HttpMethod.Post) request.Content = new StringContent("<xml/>");
         using var response = await config.HttpTransport.SendAsync(request, new DFeHttpTransportOptions(config.WebServices, certificate));
