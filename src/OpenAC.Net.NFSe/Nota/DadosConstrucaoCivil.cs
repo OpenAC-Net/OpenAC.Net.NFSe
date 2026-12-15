@@ -85,6 +85,11 @@ public sealed class DadosConstrucaoCivil : GenericClone<DadosConstrucaoCivil>, I
 
     public string CnoObra { get; set; }
 
+    /// <summary>
+    /// Código do Cadastro Imobiliário Brasileiro (CIB) do imóvel, com 8 caracteres.
+    /// </summary>
+    public string CodigoCIB { get; set; }
+
     public string CidadeExteriorObra { get; set; }
 
     public string EstadoRegiaoExteriorObra { get; set; }

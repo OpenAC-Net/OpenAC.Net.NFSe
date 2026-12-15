@@ -199,6 +199,25 @@ internal sealed class ProviderISSSaoPaulo : ProviderBase
             ret.Servico.Valores.IBSCBS.Valores.Tributos.SituacaoClassificacao.CodigoClassificacaoTributaria =
                 ibsCbs.ElementAnyNs("valores")?.ElementAnyNs("trib")?.ElementAnyNs("gIBSCBS")
                     ?.ElementAnyNs("cClassTrib")?.GetValue<string>();
+
+            var imovelObra = ibsCbs.ElementAnyNs("imovelobra");
+            if (imovelObra != null)
+            {
+                var obra = ret.ConstrucaoCivil;
+                obra.InscricaoImobiliariaFiscal = imovelObra.ElementAnyNs("inscImobFisc")?.GetValue<string>() ?? string.Empty;
+                obra.CodigoCIB = imovelObra.ElementAnyNs("cCIB")?.GetValue<string>() ?? string.Empty;
+                obra.CnoObra = imovelObra.ElementAnyNs("cObra")?.GetValue<string>() ?? string.Empty;
+
+                var end = imovelObra.ElementAnyNs("end");
+                if (end != null)
+                {
+                    obra.CepObra = end.ElementAnyNs("CEP")?.GetValue<string>() ?? string.Empty;
+                    obra.LogradouroObra = end.ElementAnyNs("xLgr")?.GetValue<string>() ?? string.Empty;
+                    obra.NumeroObra = end.ElementAnyNs("nro")?.GetValue<string>() ?? string.Empty;
+                    obra.ComplementoObra = end.ElementAnyNs("xCpl")?.GetValue<string>() ?? string.Empty;
+                    obra.BairroObra = end.ElementAnyNs("xBairro")?.GetValue<string>() ?? string.Empty;
+                }
+            }
         }
 
         var retornoComplementar = rootDoc.ElementAnyNs("RetornoComplementarIBSCBS");
