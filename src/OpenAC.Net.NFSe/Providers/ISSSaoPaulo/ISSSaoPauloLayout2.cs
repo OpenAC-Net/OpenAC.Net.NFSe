@@ -4,6 +4,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using OpenAC.Net.Core;
 using OpenAC.Net.Core.Extensions;
@@ -184,8 +185,7 @@ public static class ISSSaoPauloLayout2
             ? nota.Servico.MunicipioIncidencia
             : nota.Servico.CodigoMunicipio;
 
-        if (nota.TipoTributacao is TipoTributacao.ForaMun or TipoTributacao.ForaMunIsento or
-            TipoTributacao.ForaMunImune or TipoTributacao.ForaMunSuspensa)
+        if (TributadoForaDoMunicipio(nota))
             rps.Add(new XElement("MunicipioPrestacao", codigoLocalPrestacao));
         if (nota.Material.NumeroEncapsulamento > 0)
             rps.Add(new XElement("NumeroEncapsulamento", nota.Material.NumeroEncapsulamento));
@@ -218,8 +218,53 @@ public static class ISSSaoPauloLayout2
             new XElement("valores",
                 new XElement("trib",
                     new XElement("gIBSCBS",
-                        new XElement("cClassTrib", classificacao)))));
+                        new XElement("cClassTrib", classificacao)))),
+            WriteImovelObra(nota.ConstrucaoCivil));
     }
+
+    /// <summary>
+    /// Grupo imovelobra (tpImovelObra): inscImobFisc opcional seguido de exatamente um entre
+    /// cCIB, cObra (CNO/CEI) ou end (endereço do imóvel/obra).
+    /// </summary>
+    private static XElement? WriteImovelObra(DadosConstrucaoCivil obra)
+    {
+        if (!PossuiImovelObra(obra))
+            return null;
+
+        var grupo = new XElement("imovelobra");
+        if (!string.IsNullOrWhiteSpace(obra.InscricaoImobiliariaFiscal))
+            grupo.Add(new XElement("inscImobFisc", obra.InscricaoImobiliariaFiscal.Trim()));
+
+        if (!string.IsNullOrWhiteSpace(obra.CodigoCIB))
+            grupo.Add(new XElement("cCIB", obra.CodigoCIB.Trim()));
+        else if (!string.IsNullOrWhiteSpace(obra.CnoObra))
+            grupo.Add(new XElement("cObra", obra.CnoObra.Trim()));
+        else
+        {
+            var end = new XElement("end",
+                new XElement("CEP", ObterCepObra(obra)),
+                new XElement("xLgr", obra.LogradouroObra),
+                new XElement("nro", obra.NumeroObra));
+            if (!string.IsNullOrWhiteSpace(obra.ComplementoObra))
+                end.Add(new XElement("xCpl", obra.ComplementoObra));
+            end.Add(new XElement("xBairro", obra.BairroObra));
+            grupo.Add(end);
+        }
+
+        return grupo;
+    }
+
+    private static string ObterCepObra(DadosConstrucaoCivil obra) =>
+        new((obra.CepObra ?? string.Empty).Where(char.IsDigit).ToArray());
+
+    private static bool PossuiImovelObra(DadosConstrucaoCivil obra) =>
+        !string.IsNullOrWhiteSpace(obra.CodigoCIB) ||
+        !string.IsNullOrWhiteSpace(obra.CnoObra) ||
+        !string.IsNullOrWhiteSpace(obra.LogradouroObra);
+
+    private static bool TributadoForaDoMunicipio(NotaServico nota) =>
+        nota.TipoTributacao is TipoTributacao.ForaMun or TipoTributacao.ForaMunIsento or
+            TipoTributacao.ForaMunImune or TipoTributacao.ForaMunSuspensa;
 
     private static void WriteTomador(XElement rps, NotaServico nota)
     {
@@ -346,6 +391,40 @@ public static class ISSSaoPauloLayout2
             throw new OpenException("Layout 2 de São Paulo: indDest deve ser 0 ou 1.");
         if (!PossuiSomenteDigitos(ObterClassificacaoTributaria(nota), 6))
             throw new OpenException("Layout 2 de São Paulo: cClassTrib deve conter exatamente 6 dígitos.");
+
+        var obra = nota.ConstrucaoCivil;
+        if (TributadoForaDoMunicipio(nota) &&
+            (!string.IsNullOrWhiteSpace(obra.CodigoCEI) || !string.IsNullOrWhiteSpace(obra.Matricula)))
+            throw new OpenException("Layout 2 de São Paulo: CodigoCEI/MatriculaObra não podem ser informados " +
+                                    "para serviço tributado fora do município (erro 378). Use o grupo imovelobra " +
+                                    "(ConstrucaoCivil.CnoObra, CodigoCIB ou endereço da obra).");
+
+        if (PossuiImovelObra(obra))
+        {
+            if (!string.IsNullOrWhiteSpace(obra.CodigoCIB))
+            {
+                if (!Regex.IsMatch(obra.CodigoCIB.Trim(), "^[0-9A-Z]{8}$"))
+                    throw new OpenException("Layout 2 de São Paulo: cCIB deve conter 8 caracteres (0-9, A-Z).");
+            }
+            else if (!string.IsNullOrWhiteSpace(obra.CnoObra))
+            {
+                if (obra.CnoObra.Trim().Length > 30)
+                    throw new OpenException("Layout 2 de São Paulo: cObra deve conter até 30 caracteres.");
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(obra.NumeroObra) || string.IsNullOrWhiteSpace(obra.BairroObra))
+                    throw new OpenException("Layout 2 de São Paulo: endereço da obra (imovelobra/end) exige " +
+                                            "logradouro, número, bairro e CEP.");
+                var cep = ObterCepObra(obra);
+                if (cep.Length is not (7 or 8))
+                    throw new OpenException("Layout 2 de São Paulo: CEP da obra deve conter 8 dígitos.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(obra.InscricaoImobiliariaFiscal) &&
+                obra.InscricaoImobiliariaFiscal.Trim().Length > 30)
+                throw new OpenException("Layout 2 de São Paulo: inscImobFisc deve conter até 30 caracteres.");
+        }
 
         ObterDocumentoTomador(nota, out _, out _, out _);
     }

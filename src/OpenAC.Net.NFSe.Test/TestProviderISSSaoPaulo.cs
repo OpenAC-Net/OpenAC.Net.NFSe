@@ -342,6 +342,144 @@ public class TestProviderISSSaoPaulo
         Assert.Equal(tipoOperacao, nota.Servico.Valores.IBSCBS?.TipoOperacao);
     }
 
+    [Theory]
+    [InlineData("end")]
+    [InlineData("cObra")]
+    [InlineData("cCIB")]
+    public void ImovelObraForaDoMunicipioGeraGrupoValidoNoXsd(string escolha)
+    {
+        using var certificado = CriarCertificado();
+        var nota = CriarNotaObraForaDoMunicipio();
+        var obra = nota.ConstrucaoCivil;
+        switch (escolha)
+        {
+            case "cObra":
+                obra.CnoObra = "900012345678";
+                break;
+            case "cCIB":
+                obra.CodigoCIB = "AB12CD34";
+                break;
+        }
+
+        var rps = XElement.Parse(ISSSaoPauloLayout2.WriteXmlRps(nota, certificado, false, false));
+        var ibsCbs = rps.Element("IBSCBS")!;
+        var nomes = ibsCbs.Elements().Select(e => e.Name.LocalName).ToArray();
+        Assert.Equal("imovelobra", nomes.Last());
+        Assert.True(Array.IndexOf(nomes, "valores") < Array.IndexOf(nomes, "imovelobra"));
+
+        var imovel = ibsCbs.Element("imovelobra")!;
+        Assert.Equal(new[] { "inscImobFisc", escolha },
+            imovel.Elements().Select(e => e.Name.LocalName).ToArray());
+        if (escolha == "end")
+        {
+            var end = imovel.Element("end")!;
+            Assert.Equal(new[] { "CEP", "xLgr", "nro", "xBairro" },
+                end.Elements().Select(e => e.Name.LocalName).ToArray());
+            Assert.Equal("20241260", end.Element("CEP")!.Value);
+        }
+
+        Assert.Null(rps.Element("CodigoCEI"));
+        Assert.Null(rps.Element("MatriculaObra"));
+        Assert.Equal("3304557", rps.Element("MunicipioPrestacao")!.Value);
+        Assert.Equal("3304557", rps.Element("cLocPrestacao")!.Value);
+
+        ValidarRpsNoXsd(rps, certificado);
+    }
+
+    [Fact]
+    public void SemDadosDaObraNaoGeraImovelObra()
+    {
+        using var certificado = CriarCertificado();
+        var rps = XElement.Parse(ISSSaoPauloLayout2.WriteXmlRps(CriarNotaExemploOficial(), certificado, false, false));
+        Assert.Null(rps.Element("IBSCBS")!.Element("imovelobra"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CodigoCeiOuMatriculaForaDoMunicipioSaoRecusados(bool cei)
+    {
+        using var certificado = CriarCertificado();
+        var nota = CriarNotaObraForaDoMunicipio();
+        if (cei)
+            nota.ConstrucaoCivil.CodigoCEI = "123456789012";
+        else
+            nota.ConstrucaoCivil.Matricula = "123456789012";
+
+        var erro = Assert.ThrowsAny<Exception>(() =>
+            ISSSaoPauloLayout2.WriteXmlRps(nota, certificado, false, false));
+        Assert.Contains("378", erro.Message);
+    }
+
+    [Fact]
+    public void EnderecoDaObraIncompletoEhRecusado()
+    {
+        using var certificado = CriarCertificado();
+        var nota = CriarNotaObraForaDoMunicipio();
+        nota.ConstrucaoCivil.BairroObra = string.Empty;
+
+        Assert.ThrowsAny<Exception>(() => ISSSaoPauloLayout2.WriteXmlRps(nota, certificado, false, false));
+    }
+
+    [Fact]
+    public void RetornoLayout2PreservaImovelObra()
+    {
+        var config = new ConfigNFSe();
+        config.WebServices.CodigoMunicipio = 3550308;
+        config.WebServices.LayoutISSSaoPaulo = LayoutISSSaoPaulo.Layout2;
+        var openNFSe = new OpenNFSe(config);
+        const string xml = "<NFe xmlns=\"http://www.prefeitura.sp.gov.br/nfe\"><ChaveNFe><InscricaoPrestador>12345678</InscricaoPrestador>" +
+                           "<NumeroNFe>1</NumeroNFe><CodigoVerificacao>ABCD1234</CodigoVerificacao></ChaveNFe>" +
+                           "<IBSCBS><imovelobra><inscImobFisc>IMOB1</inscImobFisc><end><CEP>20241260</CEP>" +
+                           "<xLgr>Rua Almirante Alexandrino</xLgr><nro>660</nro><xBairro>Santa Teresa</xBairro>" +
+                           "</end></imovelobra></IBSCBS></NFe>";
+
+        var nota = openNFSe.NotasServico.Load(xml);
+
+        Assert.Equal("IMOB1", nota.ConstrucaoCivil.InscricaoImobiliariaFiscal);
+        Assert.Equal("20241260", nota.ConstrucaoCivil.CepObra);
+        Assert.Equal("Rua Almirante Alexandrino", nota.ConstrucaoCivil.LogradouroObra);
+        Assert.Equal("660", nota.ConstrucaoCivil.NumeroObra);
+        Assert.Equal("Santa Teresa", nota.ConstrucaoCivil.BairroObra);
+    }
+
+    private static NotaServico CriarNotaObraForaDoMunicipio()
+    {
+        var nota = CriarNotaExemploOficial();
+        nota.TipoTributacao = TipoTributacao.ForaMun;
+        nota.Servico.Valores.IssRetido = SituacaoTributaria.Normal;
+        nota.Servico.CodigoMunicipio = 3304557;
+        nota.Servico.MunicipioIncidencia = 3304557;
+        nota.Servico.Valores.IBSCBS!.CodigoIndicadorOperacao = "020201";
+        nota.Servico.Valores.IBSCBS.IndicadorDestinatario = "0";
+        nota.Servico.Valores.IBSCBS.Valores.Tributos.SituacaoClassificacao
+            .CodigoClassificacaoTributaria = "000001";
+
+        var obra = nota.ConstrucaoCivil;
+        obra.InscricaoImobiliariaFiscal = "IMOB-TESTE-1";
+        obra.CepObra = "20241-260";
+        obra.LogradouroObra = "Rua Almirante Alexandrino";
+        obra.NumeroObra = "660";
+        obra.BairroObra = "Santa Teresa";
+        return nota;
+    }
+
+    private static void ValidarRpsNoXsd(XElement rps, X509Certificate2 certificado)
+    {
+        XNamespace ns = "http://www.prefeitura.sp.gov.br/nfe";
+        var raiz = new XElement(ns + "PedidoEnvioRPS",
+            new XElement("Cabecalho",
+                new XAttribute("Versao", 2),
+                new XElement("CPFCNPJRemetente",
+                    new XElement("CNPJ", "12345678000190"))),
+            rps);
+        var xml = new XDocument(new XDeclaration("1.0", "UTF-8", null), raiz)
+            .ToString(SaveOptions.DisableFormatting);
+        xml = XmlSigning.AssinarXml(xml, "PedidoEnvioRPS", "", certificado);
+
+        ValidarXml(xml, ObterSchema("PedidoEnvioRPS_v02.xsd"));
+    }
+
     private static ConfigNFSe CriarConfiguracao(byte[] pfx)
     {
         var config = new ConfigNFSe();

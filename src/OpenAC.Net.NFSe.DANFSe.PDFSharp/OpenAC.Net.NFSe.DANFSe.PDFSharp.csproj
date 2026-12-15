@@ -16,8 +16,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" Condition="'$(TargetFramework)' != 'net9.0'" />
-        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" Condition="'$(TargetFramework)' == 'net9.0'" />
+        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" Condition="'$(TargetFramework)' != 'net9.0'" />
+        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" Condition="'$(TargetFramework)' == 'net9.0'" />
         <PackageReference Include="PDFsharp" Version="6.2.4" />
         <PackageReference Include="QRCoder" Version="1.9.0" />
         <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100">
