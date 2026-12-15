@@ -18,7 +18,7 @@
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
     <!-- Usa o X509CertificateLoader do runtime e mantém a dependência transitiva em tempo de execução. -->
-    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.0" Aliases="BclCryptography" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" Aliases="BclCryptography" />
   </ItemGroup>
 
   <ItemGroup>

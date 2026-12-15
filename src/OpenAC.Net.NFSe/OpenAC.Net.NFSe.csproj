@@ -402,12 +402,6 @@
 	  <PackageReference Include="System.ServiceModel.Primitives" Version="10.1.0" />
 	</ItemGroup>
 	
-	<ItemGroup Condition="'$(TargetFramework)' == 'net9.0' or '$(TargetFramework)' == 'net10.0'">
-	  <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
-	  <PackageReference Include="System.ServiceModel.Http" Version="10.1.0" />
-	  <PackageReference Include="System.ServiceModel.Primitives" Version="10.1.0" />
-	</ItemGroup>
-	
 	<ItemGroup>
 	  <Folder Include="Schemas\ISSCampinas\2.03\" />
 	</ItemGroup>
@@ -422,13 +416,13 @@
 	</ItemGroup>
 	
 	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0' or '$(TargetFramework)' == 'net11.0'">
-	  <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
+	  <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
 	  <PackageReference Include="System.ServiceModel.Http" Version="10.1.0" />
 	  <PackageReference Include="System.ServiceModel.Primitives" Version="10.1.0" />
 	</ItemGroup>
 	
 	<ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
-	  <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
+	  <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
 	  <PackageReference Include="System.ServiceModel.Http" Version="10.1.0" />
 	  <PackageReference Include="System.ServiceModel.Primitives" Version="10.1.0" />
 	</ItemGroup>
