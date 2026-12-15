@@ -1,0 +1,32 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Bibliotecas publicadas no NuGet. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'OpenAC.Net.NFSe' Or
+                            '$(MSBuildProjectName)' == 'OpenAC.Net.NFSe.DANFSe.PDFSharp' Or
+                            '$(MSBuildProjectName)' == 'OpenAC.Net.NFSe.DANFSe.PDFSharp.Web' Or
+                            '$(MSBuildProjectName)' == 'OpenAC.Net.NFSe.Web'">
+    <VersionPrefix>1.8.2</VersionPrefix>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <Authors>Projeto OpenAC .Net</Authors>
+    <Company>OpenAC .Net - Automação Comercial em .Net</Company>
+    <Copyright>Copyright © Projeto OpenAC .Net 2014 - 2026</Copyright>
+    <PackageProjectUrl>https://openac.net.br/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/OpenAC-Net/OpenAC.Net.NFSe</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>nuget.png</PackageIcon>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>embedded</DebugType>
+    <IncludeSymbols>true</IncludeSymbols>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <SignAssembly>true</SignAssembly>
+  </PropertyGroup>
+</Project>
